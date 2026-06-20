@@ -1,0 +1,11 @@
+{
+  "protocol": "A (published standard, single-shot x10)",
+  "rank1": 0.39212531752751906,
+  "rank5": 0.6409257691222128,
+  "map": 0.5157793987623882,
+  "rank1_same_clothes": 0.9777691711851277,
+  "rank5_same_clothes": 0.9973922024270593,
+  "map_same_clothes": 0.9863906767301878,
+  "gallery_size": 3384,
+  "query_size": 3543
+}

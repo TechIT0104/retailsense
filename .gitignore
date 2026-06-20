@@ -1,0 +1,47 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# data & models
+data/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.db
+*.db.bak
+*.sqlite*
+*.bak
+spool/
+# ...except the single production weight, tracked via Git LFS
+!weights/reid_production.pt
+
+# datasets (never commit raw datasets)
+MSMT17_V1/
+Celeb-reID/
+*/datasets/data/
+prcc/
+
+# runtime artifacts (kept off the repo)
+logs/
+tmp_*.py
+
+# node
+node_modules/
+dist/
+.vite/
+
+# env & secrets
+.env
+*.pem
+.terraform/
+*.tfstate*
+
+# OS
+.DS_Store
+Thumbs.db

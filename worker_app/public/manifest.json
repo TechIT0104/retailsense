@@ -1,0 +1,9 @@
+{
+  "name": "RetailSense Worker",
+  "short_name": "RetailSense",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "icons": []
+}

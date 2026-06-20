@@ -1,0 +1,20 @@
+# Edge device dependencies (Jetson / laptop)
+# Core CV — heavy deps optional: pipeline falls back to simulation if missing
+numpy>=1.24
+opencv-python>=4.8
+ultralytics>=8.1          # YOLOv8
+deep-sort-realtime>=1.3
+torch>=2.1                # CPU build fine for dev; CUDA/TensorRT on Jetson
+torchvision>=0.16
+
+# Transport + storage
+paho-mqtt>=1.6
+# confluent-kafka>=2.3    # optional, only if using Kafka transport
+
+# SLM
+requests>=2.31            # Ollama HTTP client
+
+# Utils
+pydantic>=2.5
+pyyaml>=6.0
+shapely>=2.0

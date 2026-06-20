@@ -1,0 +1,61 @@
+version: "3.9"
+
+# Local development stack. Edge pipeline runs on host (needs camera access)
+# or in simulate mode inside the container.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: retailsense
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: retailsense
+    ports: ["5432:5432"]
+    volumes:
+      - ./infra/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - tsdb_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql://retailsense:devpassword@timescaledb:5432/retailsense
+      REDIS_URL: redis://redis:6379/0
+      MQTT_HOST: mosquitto
+      JWT_SECRET: dev-secret-change-me
+    ports: ["8000:8000"]
+    depends_on: [timescaledb, redis, mosquitto]
+
+  edge-sim:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.edge
+    command: ["python", "-m", "edge.pipeline", "--simulate"]
+    environment:
+      MQTT_HOST: mosquitto
+    depends_on: [mosquitto]
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3001:3000"]
+    volumes:
+      - ./infra/monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/retailsense.json:ro
+
+volumes:
+  tsdb_data:

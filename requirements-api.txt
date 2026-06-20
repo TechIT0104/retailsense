@@ -1,0 +1,12 @@
+# Cloud API dependencies
+fastapi>=0.110
+uvicorn[standard]>=0.27
+sqlalchemy>=2.0
+psycopg2-binary>=2.9      # PostgreSQL; SQLite used automatically in dev
+pydantic>=2.5
+pyjwt>=2.8
+passlib[bcrypt]>=1.7
+python-multipart>=0.0.9
+redis>=5.0
+paho-mqtt>=1.6            # cloud-side consumer
+prometheus-client>=0.20

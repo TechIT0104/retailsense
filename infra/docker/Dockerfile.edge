@@ -1,0 +1,13 @@
+# Dev/sim image (x86). For Jetson, swap base image to:
+#   nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
+# and install TensorRT-exported weights (scripts/export_tensorrt.py).
+FROM python:3.11-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+COPY requirements-edge.txt .
+# numpy + mqtt + pydantic are enough for --simulate; CV deps are heavy and
+# only needed for live cameras. Install minimal set here:
+RUN pip install --no-cache-dir numpy paho-mqtt pydantic pyyaml requests
+COPY edge/ ./edge/
+CMD ["python", "-m", "edge.pipeline", "--simulate"]

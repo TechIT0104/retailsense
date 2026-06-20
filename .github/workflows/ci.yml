@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check edge api ml tests || true   # advisory for now
+      - run: pytest tests/ -v
+
+  build-images:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/docker/Dockerfile.api -t retailsense-api .
+      - run: docker build -f infra/docker/Dockerfile.edge -t retailsense-edge .
+      # Deploy steps (uncomment when AWS is provisioned):
+      # - uses: aws-actions/configure-aws-credentials@v4
+      #   with: { role-to-assume: <ROLE_ARN>, aws-region: ap-south-1 }
+      # - name: Push to ECR + update ECS service
+      #   run: |
+      #     aws ecr get-login-password | docker login --username AWS --password-stdin $ECR_URL
+      #     docker tag retailsense-api $ECR_URL:latest && docker push $ECR_URL:latest
+      #     aws ecs update-service --cluster retailsense --service api --force-new-deployment
